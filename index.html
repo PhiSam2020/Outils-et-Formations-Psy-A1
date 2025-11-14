@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Votre Itinéraire Personnel | Embarquement</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --couleur-fond-profond: #0f172a;
+            --couleur-carte: #1e293b;
+            --couleur-texte-clair: #e2e8f0;
+            --couleur-texte-secondaire: #94a3b8;
+            --couleur-accent: #22d3ee;
+            --couleur-soleil-clair: #FFC107; /* Jaune soleil vif pour le titre */
+            --couleur-coucher-soleil: #F97316; /* Orange pour les accents */
+            --couleur-parchemin: #FFFBF0;
+            --couleur-marge-fond: #EADCA6;
+            --couleur-texte-sombre: #334155;
+            --border-radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--couleur-parchemin);
+            color: var(--couleur-texte-sombre);
+        }
+
+        .main-header {
+            background-color: rgba(234, 220, 166, 0.85);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid #d1b87b; padding: 1rem 2rem;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1500px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 800;
+            color: var(--couleur-fond-profond); text-decoration: none;
+        }
+        .logo .icon { color: var(--couleur-accent); }
+        .main-nav a {
+            font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--couleur-texte-sombre);
+            text-decoration: none; margin-left: 2rem; font-size: 0.9rem; transition: color 0.3s ease;
+            padding: 8px 0;
+            border-bottom: 3px solid transparent;
+        }
+        .main-nav a.active, .main-nav a:hover { 
+            color: var(--couleur-accent); 
+            border-bottom: 3px solid var(--couleur-accent);
+        }
+        .main-nav a.disabled { 
+            color: #856d36; 
+            cursor: not-allowed; 
+            pointer-events: none; 
+            border-bottom: 3px solid transparent;
+        }
+        
+        .hero {
+            background-color: var(--couleur-fond-profond);
+            background-image: linear-gradient(rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 1)), url('https://www.transparenttextures.com/patterns/az-subtle.png');
+            color: var(--couleur-texte-clair); text-align: center;
+            padding: 4rem 2rem 140px 2rem;
+        }
+        .hero h1 {
+            font-family: 'Montserrat', sans-serif; font-size: 3.5rem; font-weight: 800;
+            margin-bottom: 1rem; line-height: 1.2;
+        }
+        .hero h1 span.highlight-sun { color: var(--couleur-soleil-clair); }
+        .hero p {
+            font-size: 1.25rem; font-weight: 400; color: var(--couleur-texte-secondaire);
+            max-width: 700px; margin: 0 auto 3rem auto;
+        }
+
+        .page-layout {
+            display: grid; grid-template-columns: 220px 1fr 240px; /* Marge droite élargie */
+            gap: 2.5rem; max-width: 1500px; margin: 0 auto;
+            padding: 0 2rem; align-items: start;
+        }
+        .main-content { grid-column: 2 / 3; }
+        .sidebar-left, .sidebar-right {
+            grid-column: span 1; padding-top: 2rem;
+            position: sticky; top: 100px;
+        }
+
+        .sidebar-box {
+            background-color: var(--couleur-marge-fond);
+            padding: 1.5rem; border-radius: var(--border-radius);
+            border: 1px solid #d1b87b;
+        }
+        .sidebar-box h4 {
+            font-family: 'Montserrat', sans-serif; font-size: 1.1rem;
+            color: var(--couleur-texte-sombre); margin-bottom: 1rem;
+            border-bottom: 2px solid var(--couleur-accent); padding-bottom: 0.5rem;
+        }
+        .sidebar-box p { font-size: 0.85rem; line-height: 1.6; margin-bottom: 1rem; }
+        
+        .apps-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem; margin-top: -80px; position: relative; z-index: 10;
+        }
+        
+        .app-card-link {
+            text-decoration: none;
+            color: inherit; display: block;
+            transition: transform 0.3s ease;
+        }
+        .app-card-link:hover {
+            transform: translateY(-10px);
+        }
+
+        /* Styles pour le drag-and-drop */
+        .app-card-link.sortable-chosen {
+            cursor: grabbing;
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+        .app-card-link.sortable-ghost {
+            opacity: 0.4;
+            background-color: #334155;
+            border-radius: var(--border-radius);
+        }
+
+        .app-card {
+            background-color: var(--couleur-carte); border-radius: var(--border-radius);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2); padding: 2rem;
+            height: 100%;
+            display: flex; flex-direction: column; text-align: left;
+            border: 1px solid #334155;
+            cursor: grab;
+        }
+        
+        .card-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .card-header .icon { font-size: 2.5rem; color: var(--couleur-accent); flex-shrink: 0; }
+        .card-title-wrapper { display: flex; flex-direction: column; }
+        .card-subtitle {
+            font-family: 'Montserrat', sans-serif; font-size: 1.2rem;
+            font-weight: 800; color: var(--couleur-coucher-soleil);
+        }
+        .card-title {
+            font-family: 'Montserrat', sans-serif; font-size: 1.5rem;
+            font-weight: 800; color: var(--couleur-texte-clair);
+            line-height: 1.2;
+        }
+        .app-card p { color: var(--couleur-texte-secondaire); font-size: 0.95rem; margin-bottom: 2rem; flex-grow: 1; }
+        
+        .btn-lookalike {
+            display: inline-block; background-color: var(--couleur-accent); color: var(--couleur-fond-profond);
+            padding: 0.8rem 1.5rem; border-radius: 50px; text-decoration: none;
+            font-weight: 700; text-align: center;
+        }
+        
+        #journal-notepad {
+            width: 100%; height: 150px;
+            border-radius: 8px; border: 1px solid #b8a36b; padding: 0.8rem;
+            font-family: 'Lato', sans-serif; font-size: 0.9rem; resize: vertical;
+            background-color: var(--couleur-parchemin); margin-bottom: 1rem;
+        }
+        .utility-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .utility-btn {
+            flex-grow: 1; padding: 0.7rem; font-size: 0.9rem; font-weight: 700;
+            background-color: var(--couleur-coucher-soleil);
+            color: white; border: none; border-radius: 6px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .utility-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+        
+        .appreciation p { font-size: 0.9rem; margin-bottom: 1rem; }
+        .weather-rating { display: flex; justify-content: center; gap: 0.8rem; }
+        .weather-rating i { font-size: 1.7rem; color: #a18a50; cursor: pointer; transition: color 0.2s, transform 0.2s; }
+        .weather-rating i:hover { transform: scale(1.2); }
+        .weather-rating i.active { color: var(--couleur-coucher-soleil); transform: scale(1.2); }
+
+        footer {
+            text-align: center; padding: 2.5rem; margin-top: 4rem;
+            background-color: var(--couleur-fond-profond); color: var(--couleur-texte-secondaire);
+        }
+        
+        @media (max-width: 1100px) {
+            .page-layout { grid-template-columns: 1fr; gap: 0; }
+            .sidebar-left, .sidebar-right { grid-column: 1 / 2; position: static; padding-top: 3rem; }
+            .sidebar-right { padding-top: 2rem; }
+            .main-nav { display: none; }
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1.1rem; }
+            .main-header, .page-layout { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="nav-container">
+            <a href="#" class="logo"><i class="fas fa-compass icon"></i> Votre Itinéraire</a>
+            <nav class="main-nav">
+                <a href="#" class="nav-link active" data-target="outils">Outils</a>
+                <a href="#" class="nav-link" data-target="formations">Formations</a>
+                <a href="#" class="disabled">Publications (bientôt)</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1><span class="highlight-sun">Embarquez pour votre</span><br>voyage intérieur</h1>
+        <p>Explorez qui vous êtes pour découvrir où vous allez. Une série d'escales pour dessiner votre carte professionnelle et personnelle.</p>
+    </section>
+
+    <div class="page-layout">
+        <aside class="sidebar-left">
+            <div class="sidebar-box">
+                <h4>Le Cadre du Voyage</h4>
+                <p>Ce hub est conçu sous la supervision de <strong>France Travail</strong> et <strong>Ψlippe SAMIER</strong>, fruit d'une expérimentation sur l'usage de l'I.A. pour l'orientation.</p>
+                <p>L'invitation à l'écriture y est permanente. Car pour dialoguer avec une I.A. comme avec soi-même, tout part d'une intention claire, d'une demande précise : le "prompt". Ce journal de bord est votre premier espace d'entraînement.</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <!-- Section Outils -->
+            <div id="outils" class="tab-content">
+                <div class="apps-grid" id="outils-grid">
+                    <a href="https://phisam2020.github.io/ExplorM-tiers/" class="app-card-link" target="_blank" rel="noopener noreferrer" data-id="outil-metiers">
+                        <div class="app-card"><div class="card-header"><div class="icon"><i class="fas fa-map-location-dot"></i></div><div class="card-title-wrapper"><span class="card-subtitle">Destination :</span><h3 class="card-title">L'Horizon des Métiers</h3></div></div><p>Consultez la carte des professions. Un outil interactif pour découvrir des fiches métiers et élargir vos horizons.</p><div class="btn-lookalike">Explorer les métiers</div></div>
+                    </a>
+                    <a href="https://phisam2020.github.io/InteretsProfessionnels/" class="app-card-link" target="_blank" rel="noopener noreferrer" data-id="outil-interets">
+                        <div class="app-card"><div class="card-header"><div class="icon"><i class="fas fa-pen-ruler"></i></div><div class="card-title-wrapper"><span class="card-subtitle">Carte :</span><h3 class="card-title">Vos Territoires d'Intérêt</h3></div></div><p>Dessinez la carte de vos propres envies. Ce questionnaire vous aide à identifier les domaines qui vous passionnent.</p><div class="btn-lookalike">Tracer mon parcours</div></div>
+                    </a>
+                    <a href="https://phisam2020.github.io/Atelier-50-et-plus/" class="app-card-link" target="_blank" rel="noopener noreferrer" data-id="outil-seniors">
+                        <div class="app-card"><div class="card-header"><div class="icon"><i class="fas fa-lightbulb"></i></div><div class="card-title-wrapper"><span class="card-subtitle">Focus :</span><h3 class="card-title">Atelier 50 et +</h3></div></div><p>Un espace dédié aux séniors pour réinventer leur parcours professionnel et valoriser une riche expérience.</p><div class="btn-lookalike">Découvrir l'atelier</div></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Section Formations -->
+            <div id="formations" class="tab-content" style="display: none;">
+                <div class="apps-grid" id="formations-grid">
+                     <a href="https://phisam2020.github.io/Sant-Mentale-Cognitive/" class="app-card-link" target="_blank" rel="noopener noreferrer" data-id="formation-sante">
+                        <div class="app-card"><div class="card-header"><div class="icon"><i class="fas fa-brain"></i></div><div class="card-title-wrapper"><span class="card-subtitle">Formation :</span><h3 class="card-title">Santé Mentale & Cognitive</h3></div></div><p>Comprendre les enjeux de la santé mentale et cognitive pour un accompagnement éclairé et bienveillant.</p><div class="btn-lookalike">Accéder à la formation</div></div>
+                    </a>
+                    <a href="https://phisam2020.github.io/index/" class="app-card-link" target="_blank" rel="noopener noreferrer" data-id="formation-cerveau">
+                        <div class="app-card"><div class="card-header"><div class="icon"><i class="fas fa-feather-alt"></i></div><div class="card-title-wrapper"><span class="card-subtitle">Formation :</span><h3 class="card-title">Cerveau & Écriture</h3></div></div><p>Explorez l'évolution de notre cerveau et le rôle fondamental de l'écriture dans notre développement cognitif.</p><div class="btn-lookalike">Débuter la formation</div></div>
+                    </a>
+                </div>
+            </div>
+            
+        </main>
+
+        <aside class="sidebar-right">
+            <div class="sidebar-box">
+                <h4>Votre Journal de Bord</h4>
+                <p>Notez ici votre profil RIASEC, vos idées, vos réflexions...</p>
+                <textarea id="journal-notepad" placeholder="Ex: S.A.I ..."></textarea>
+                <div class="utility-buttons">
+                    <button id="save-button" class="utility-btn">Sauvegarder</button>
+                    <button id="load-button" class="utility-btn">Charger</button>
+                </div>
+                <div class="appreciation">
+                    <p>Météo de votre expérience :</p>
+                    <div class="weather-rating">
+                        <i class="fas fa-cloud-bolt" data-value="1"></i>
+                        <i class="fas fa-cloud-rain" data-value="2"></i>
+                        <i class="fas fa-cloud" data-value="3"></i>
+                        <i class="fas fa-cloud-sun" data-value="4"></i>
+                        <i class="fas fa-sun" data-value="5"></i>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer>
+        <p>© 2024 - Un projet de Ψlippe SAMIER, en collaboration avec France Travail.</p>
+    </footer>
+
+    <!-- Bibliothèque pour le drag-and-drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Script Journal de Bord (inchangé) ---
+            const notepad = document.getElementById('journal-notepad');
+            const saveButton = document.getElementById('save-button');
+            const loadButton = document.getElementById('load-button');
+            const weatherIcons = document.querySelectorAll('.weather-rating i');
+            const notepadKey = 'journalDeBord_Notepad';
+            const ratingKey = 'journalDeBord_Rating';
+            weatherIcons.forEach(icon => {
+                icon.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    weatherIcons.forEach(i => i.classList.remove('active'));
+                    icon.classList.add('active');
+                });
+            });
+            saveButton.addEventListener('click', () => {
+                localStorage.setItem(notepadKey, notepad.value);
+                const activeIcon = document.querySelector('.weather-rating i.active');
+                if (activeIcon) {
+                    localStorage.setItem(ratingKey, activeIcon.dataset.value);
+                }
+                saveButton.textContent = 'Sauvegardé !';
+                setTimeout(() => { saveButton.textContent = 'Sauvegarder'; }, 2000);
+            });
+            const loadJournalContent = () => {
+                const savedNotepad = localStorage.getItem(notepadKey);
+                if (savedNotepad) { notepad.value = savedNotepad; }
+                const savedRating = localStorage.getItem(ratingKey);
+                if (savedRating) {
+                    weatherIcons.forEach(i => i.classList.remove('active'));
+                    const iconToActivate = document.querySelector(`.weather-rating i[data-value="${savedRating}"]`);
+                    if (iconToActivate) { iconToActivate.classList.add('active'); }
+                }
+            };
+            loadButton.addEventListener('click', loadJournalContent);
+            loadJournalContent();
+
+            // --- Script pour la navigation par onglets (inchangé) ---
+            const navLinks = document.querySelectorAll('.main-nav .nav-link');
+            const tabContents = document.querySelectorAll('.main-content .tab-content');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navLinks.forEach(navLink => navLink.classList.remove('active'));
+                    link.classList.add('active');
+                    const target = link.getAttribute('data-target');
+                    tabContents.forEach(tab => {
+                        tab.style.display = (tab.id === target) ? 'block' : 'none';
+                    });
+                });
+            });
+
+            // --- NOUVEAU : Script pour sauvegarder et charger l'ordre des étiquettes ---
+            const outilsGrid = document.getElementById('outils-grid');
+            const formationsGrid = document.getElementById('formations-grid');
+            const outilsOrderKey = 'psylippe-outils-order';
+            const formationsOrderKey = 'psylippe-formations-order';
+
+            // Fonction pour sauvegarder l'ordre
+            const saveOrder = (gridElement, storageKey) => {
+                const order = Array.from(gridElement.children).map(el => el.dataset.id);
+                localStorage.setItem(storageKey, JSON.stringify(order));
+            };
+
+            // Fonction pour charger et appliquer l'ordre
+            const loadOrder = (gridElement, storageKey) => {
+                const savedOrderJSON = localStorage.getItem(storageKey);
+                if (savedOrderJSON) {
+                    const orderedIds = JSON.parse(savedOrderJSON);
+                    orderedIds.forEach(id => {
+                        const element = gridElement.querySelector(`[data-id="${id}"]`);
+                        if (element) {
+                            gridElement.appendChild(element); // Déplace l'élément à la fin, respectant l'ordre
+                        }
+                    });
+                }
+            };
+            
+            // Charger l'ordre au démarrage
+            loadOrder(outilsGrid, outilsOrderKey);
+            loadOrder(formationsGrid, formationsOrderKey);
+
+            // Initialiser SortableJS et sauvegarder l'ordre à chaque changement
+            new Sortable(outilsGrid, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onEnd: () => saveOrder(outilsGrid, outilsOrderKey)
+            });
+
+            new Sortable(formationsGrid, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onEnd: () => saveOrder(formationsGrid, formationsOrderKey)
+            });
+        });
+    </script>
+
+    <!-- CODE DE L'AVATAR HEYGEN PLACÉ ICI -->
+    <script>!function(window){const host="https://labs.heygen.com",url=host+"/guest/streaming-embed?share=eyJxdWFsaXR5IjoiaGlnaCIsImF2YXRhck5hbWUiOiJEZXh0ZXJfRG9jdG9yX1N0YW5kaW5nMl9w%0D%0AdWJsaWMiLCJwcmV2aWV3SW1nIjoiaHR0cHM6Ly9maWxlczIuaGV5Z2VuLmFpL2F2YXRhci92My84%0D%0AOGQ0MjFmOTM5MDQ0YmIwOGQ4OTJlODMzOTMxOTQ4Yl80NTU5MC9wcmV2aWV3X3RhbGtfMS53ZWJw%0D%0AIiwibmVlZFJlbW92ZUJhY2tncm91bmQiOmZhbHNlLCJrbm93bGVkZ2VCYXNlSWQiOiIyNzk0ZGU2%0D%0ANTBhYjA0NGM4YTU2YmNmYmI2MTQxZmUzMiIsInVzZXJuYW1lIjoiYWVlYjM4ODEyMjBiNGFkZDg3%0D%0AYmZiMjgxNDc2ODRmMzgifQ%3D%3D&inIFrame=1",clientWidth=document.body.clientWidth,wrapDiv=document.createElement("div");wrapDiv.id="heygen-streaming-embed";const container=document.createElement("div");container.id="heygen-streaming-container";const stylesheet=document.createElement("style");stylesheet.innerHTML=`\n  #heygen-streaming-embed {\n    z-index: 9999;\n    position: fixed;\n    left: 40px;\n    bottom: 40px;\n    width: 200px;\n    height: 200px;\n    border-radius: 50%;\n    border: 2px solid #fff;\n    box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.12);\n    transition: all linear 0.1s;\n    overflow: hidden;\n\n    opacity: 0;\n    visibility: hidden;\n  }\n  #heygen-streaming-embed.show {\n    opacity: 1;\n    visibility: visible;\n  }\n  #heygen-streaming-embed.expand {\n    ${clientWidth<540?"height: 266px; width: 96%; left: 50%; transform: translateX(-50%);":"height: 366px; width: calc(366px * 16 / 9);"}\n    border: 0;\n    border-radius: 8px;\n  }\n  #heygen-streaming-container {\n    width: 100%;\n    height: 100%;\n  }\n  #heygen-streaming-container iframe {\n    width: 100%;\n    height: 100%;\n    border: 0;\n  }\n  `;const iframe=document.createElement("iframe");iframe.allowFullscreen=!1,iframe.title="Streaming Embed",iframe.role="dialog",iframe.allow="microphone",iframe.src=url;let visible=!1,initial=!1;window.addEventListener("message",(e=>{e.origin===host&&e.data&&e.data.type&&"streaming-embed"===e.data.type&&("init"===e.data.action?(initial=!0,wrapDiv.classList.toggle("show",initial)):"show"===e.data.action?(visible=!0,wrapDiv.classList.toggle("expand",visible)):"hide"===e.data.action&&(visible=!1,wrapDiv.classList.toggle("expand",visible)))})),container.appendChild(iframe),wrapDiv.appendChild(stylesheet),wrapDiv.appendChild(container),document.body.appendChild(wrapDiv)}(globalThis);</script>
+</body>
+</html>
